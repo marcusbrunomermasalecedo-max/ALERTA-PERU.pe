@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta Chumbivilcas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+
+</head>
+<body>
+<section id="registro">
+  <h1>Alerta <span>Chumbivilcas</span></h1>
+  <p>Crea tu perfil para ver el mapa 3D de incendios de Santo Tomás y los distritos.</p>
+  <form id="fPerfil" class="box" novalidate>
+    <label>Nombre completo<input id="nombre" autocomplete="name"></label>
+    <label>Número de celular<input id="celular" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="9 dígitos"></label>
+    <label>Edad<input id="edad" inputmode="numeric" maxlength="3"></label>
+    <p class="err" id="ePerfil" role="alert"></p>
+    <button class="main">Crear perfil y entrar</button>
+    <p class="muted">Tus datos se guardan solo en este navegador. No se envían a nadie.</p>
+  </form>
+  <p class="aviso">¿Hay fuego ahora? No esperes a registrarte. Llama a Bomberos <b>116</b> o a la Policía <b>105</b>.</p>
+</section>
+
+<main id="app" hidden>
+  <header>
+    <h1>Alerta <span>Chumbivilcas</span></h1>
+    <div id="quien"><span id="saludo"></span><button id="editar">Editar perfil</button><button id="borrar">Borrar mis datos</button></div>
+  </header>
+  <p class="aviso"><b>Esta web no es oficial ni muestra incendios en tiempo real.</b> Los marcadores son reportes de octubre de 2026 y los que tú agregues. Ante fuego, llama al <b>116</b> o al <b>105</b>.</p>
+  <p class="aviso" id="menor" hidden>Si ves fuego, aléjate y avisa de inmediato a una persona adulta. No intentes apagarlo.</p>
+  <div class="grid">
+    <div style="min-width:0">
+      <div id="mapa"><div id="etiquetas"></div></div>
+      <div class="vistas">
+        <button data-v="pueblo">Santo Tomás</button><button data-v="prov">Toda la provincia</button>
+        <button id="mas" aria-label="Acercar">Acercar +</button><button id="menos" aria-label="Alejar">Alejar −</button>
+        <button id="girar" aria-pressed="false">Girar solo</button><button id="hora">Ver al atardecer</button>
+      </div>
+      <p class="muted">Arrastra para girar y usa dos dedos o la rueda para acercar. El paisaje es una recreación: relieve, río, casas y árboles son ilustrativos y las posiciones aproximadas. No sirve para elegir rutas de escape.</p>
+      <h2 style="margin-top:14px">Toca un lugar para conocerlo</h2>
+      <div class="vistas" id="lugares"></div>
+      <article class="box" id="ficha" hidden>
+        <div class="fila" style="justify-content:space-between"><div><h2 id="fTitulo"></h2><span class="chip" id="fTipo"></span></div><button id="fCerrar">Cerrar ficha</button></div>
+        <ul class="tips" id="fDatos" style="margin:0"></ul>
+        <h3>Vistas 3D (recreación, no son fotos)</h3>
+        <div class="galeria" id="fVistas"></div>
+        <h3>Fotos reales</h3>
+        <div class="fila"><a id="fWeb" target="_blank" rel="noopener">Buscar fotos en Google</a><a id="fSat" target="_blank" rel="noopener">Ver desde satélite</a></div>
+        <p class="muted" id="fVacio">Aún no agregaste fotos de este lugar.</p>
+        <div class="galeria" id="fFotos"></div>
+        <label>Agregar una foto tuya (se guarda solo en este navegador)<input type="file" id="fSubir" accept="image/*"></label>
+        <p class="err" id="fError" role="status"></p>
+      </article>
+    </div>
+    <div class="box">
+      <h2>Alertas de incendio</h2>
+      <ul class="lista" id="alertas"></ul>
+    </div>
+  </div>
+  <div class="abajo">
+    <div class="box">
+      <h2>Reportar un incendio</h2>
+      <p class="muted">Esto lo anota en tu mapa y prepara un mensaje. No avisa a las autoridades.</p>
+      <form id="fRep" style="margin-top:10px">
+        <label>Distrito<select id="rDist"></select></label>
+        <label>Lugar y qué ves<textarea id="rDesc" rows="3" placeholder="Comunidad, cerro o referencia"></textarea></label>
+        <p class="err" id="eRep" role="status"></p>
+        <button class="main">Agregar al mapa</button>
+      </form>
+      <div id="envio" hidden style="margin-top:10px;display:grid;gap:8px">
+        <label>Mensaje para enviar<textarea id="msg" rows="4" readonly></textarea></label>
+        <button id="copiar">Copiar mensaje</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Números de emergencia</h2>
+      <div class="num"><b>116</b><span>Bomberos</span></div>
+      <div class="num"><b>105</b><span>Policía Nacional</span></div>
+      <div class="num"><b>106</b><span>SAMU (atención médica)</span></div>
+      <div class="num"><b>115</b><span>Defensa Civil</span></div>
+      <h2 style="margin-top:16px">Si ves fuego</h2>
+      <ul class="tips"><li>Aléjate y avisa a tus vecinos.</li><li>No subas cerro arriba: el fuego avanza rápido hacia arriba.</li><li>Cúbrete nariz y boca del humo.</li><li>No intentes apagar un incendio grande.</li><li>No quemes pastos ni rastrojos.</li></ul>
+    </div>
+    <div class="box">
+      <h2>Distritos</h2>
+      <div class="tabla"><table><thead><tr><th>Distrito</th><th>Altitud (msnm)</th></tr></thead><tbody id="tDist"></tbody></table></div>
+      <p class="muted" style="margin-top:8px">Altitudes según un plan de gobierno local que cita al INEI. Reportes de incendio: INDECI.</p>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pen</title>
+  </head>
+  <body>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
